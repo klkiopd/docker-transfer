@@ -1,7 +1,7 @@
 name: Download Docker Image
 
 on:
-  workflow_dispatch: # 这允许你手动点击按钮来运行
+  workflow_dispatch:
 
 jobs:
   build:
@@ -10,8 +10,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Pull Navdrome Image
-        run: docker pull deluan/navdrome:latest
+      # 关键改动：不再直接 pull，而是通过构建一个极其简单的 Dockerfile 来触发下载
+      - name: Build and Pull Image
+        run: |
+          echo "FROM deluan/navdrome:latest" > Dockerfile
+          docker build -t navdrome-temp .
+          docker tag navdrome-temp deluan/navdrome:latest
 
       - name: Save Image to Tar
         run: docker save deluan/navdrome:latest > navdrome.tar
