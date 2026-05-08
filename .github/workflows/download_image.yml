@@ -1,0 +1,23 @@
+name: Download Docker Image
+
+on:
+  workflow_dispatch: # 这允许你手动点击按钮来运行
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Pull Navdrome Image
+        run: docker pull deluan/navdrome:latest
+
+      - name: Save Image to Tar
+        run: docker save deluan/navdrome:latest > navdrome.tar
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: navdrome-image
+          path: navdrome.tar
